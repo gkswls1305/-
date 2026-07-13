@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>돌아보기용 검사</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+:root {
+  --bg:#f4f6f9;--surface:#fff;--surface2:#f0f2f6;--border:#d8dde8;--border2:#c4cad8;
+  --accent:#3b5bdb;--accent3:#0ca678;--text:#1a1d2e;--text-muted:#5c6380;
+  --d:#e03535;--i:#d4820a;--s:#0a9960;--c:#0876c8;--warn:#e03535;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.6;}
+
+/* TOP BAR */
+#top-bar{position:fixed;top:0;left:0;right:0;z-index:999;background:#fff;border-bottom:2px solid var(--border);box-shadow:0 2px 10px rgba(0,0,0,.07);display:flex;align-items:center;justify-content:space-between;padding:10px 28px;gap:16px;}
+.bar-logo{font-size:15px;font-weight:700;color:var(--accent);}
+.tbtn{padding:7px 18px;border-radius:8px;cursor:pointer;font-size:13px;font-family:'Noto Sans KR',sans-serif;font-weight:600;border:none;transition:all .2s;}
+.tbtn:hover{opacity:.85;transform:scale(.98);}
+.tbtn-pdf{background:linear-gradient(135deg,#e03c6e,#f07b30);color:#fff;font-size:13px;}
+
+main{max-width:860px;margin:0 auto;padding:72px 20px 60px;}
+
+/* INFO INPUT SECTION */
+.info-wrap{background:var(--surface);border:2px solid var(--accent);border-radius:14px;padding:22px 24px;margin-bottom:24px;box-shadow:0 2px 12px rgba(59,91,219,.1);}
+.info-guide{background:#eef2ff;border:1px solid #c5cff8;border-radius:10px;padding:10px 15px;margin-bottom:16px;font-size:13px;color:#3b4a8a;line-height:1.75;}
+.info-guide b{color:var(--accent);}
+.info-row{display:flex;align-items:center;gap:14px;margin-bottom:10px;}
+.info-row:last-child{margin-bottom:0;}
+.info-row label{font-weight:700;font-size:15px;white-space:nowrap;color:var(--accent);min-width:44px;}
+.info-row input{flex:1;background:var(--surface2);border:2px solid var(--border);border-radius:8px;color:var(--text);padding:11px 16px;font-size:16px;font-family:'Noto Sans KR',sans-serif;transition:border-color .2s;}
+.info-row input:focus{outline:none;border-color:var(--accent);background:#fff;}
+
+/* LOCK */
+.section-lock{position:relative;}
+.section-lock::after{content:'사번 · 부서 · 성명을 모두 입력하면 검사가 시작됩니다';position:absolute;inset:0;border-radius:16px;background:rgba(244,246,249,.82);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;color:var(--text-muted);pointer-events:none;backdrop-filter:blur(2px);z-index:10;}
+.section-lock.unlocked::after{display:none;}
+.section-lock.unlocked{pointer-events:auto;}
+
+/* CARD */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;margin-bottom:24px;overflow:visible;box-shadow:0 1px 6px rgba(0,0,0,.06);}
+.card-header{padding:18px 24px 15px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;border-radius:16px 16px 0 0;background:var(--surface);position:relative;}
+.card-num{width:32px;height:32px;border-radius:8px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;flex-shrink:0;color:#fff;position:relative;}
+.card-title{font-size:16px;font-weight:700;color:var(--text);}
+.card-sub{font-size:14px;color:var(--text-muted);margin-top:2px;}
+.card-body{padding:22px 24px;}
+.hint{background:#eef2ff;border:1px solid #c5cff8;border-radius:10px;padding:11px 15px;margin-bottom:18px;font-size:13px;color:#3b4a8a;line-height:1.8;}
+.hint b{color:var(--accent);}
+
+/* DISC */
+.disc-group{margin-bottom:28px;}
+.disc-head{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.disc-badge{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;}
+.D-badge{background:#ffeaea;color:var(--d);border:1.5px solid var(--d);}
+.I-badge{background:#fff8e8;color:var(--i);border:1.5px solid var(--i);}
+.S-badge{background:#e8f9f3;color:var(--s);border:1.5px solid var(--s);}
+.C-badge{background:#e8f4fd;color:var(--c);border:1.5px solid var(--c);}
+.disc-item{display:grid;grid-template-columns:28px 1fr 150px;align-items:center;gap:12px;padding:11px 14px;border-radius:8px;background:var(--surface2);margin-bottom:6px;border:1px solid transparent;transition:background .15s;}
+.disc-item:hover{background:#e8ecf8;border-color:var(--border2);}
+.disc-no{font-size:12px;color:var(--text-muted);text-align:center;font-weight:600;}
+.disc-q{font-size:13.5px;line-height:1.6;color:var(--text);}
+.disc-sel{background:#fff;border:1.5px solid var(--border2);color:var(--text);border-radius:7px;padding:7px 10px;font-size:13px;cursor:pointer;font-family:'Noto Sans KR',sans-serif;width:100%;}
+.disc-sel:focus{outline:none;border-color:var(--accent);}
+.disc-sel.missing{border-color:#e03535!important;background:#fff8f8!important;}
+.disc-foot{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding-top:12px;border-top:1.5px solid var(--border);margin-top:8px;}
+.disc-foot span{font-size:13px;color:var(--text-muted);}
+.disc-foot strong{font-size:22px;font-weight:800;}
+.disc-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:20px;}
+.ds-item{border-radius:12px;padding:16px 10px;text-align:center;background:var(--surface2);border:2px solid var(--border);transition:all .3s;}
+.ds-item .ds-letter{font-size:30px;font-weight:900;}
+.ds-item .ds-score{font-size:24px;font-weight:800;margin-top:2px;}
+.ds-item .ds-name{font-size:12px;color:var(--text-muted);margin-top:4px;}
+.ds-item.D .ds-letter{color:var(--d)}.ds-item.D.top{border-color:var(--d);background:#fff0f0;}
+.ds-item.I .ds-letter{color:var(--i)}.ds-item.I.top{border-color:var(--i);background:#fffbf0;}
+.ds-item.S .ds-letter{color:var(--s)}.ds-item.S.top{border-color:var(--s);background:#f0fbf7;}
+.ds-item.C .ds-letter{color:var(--c)}.ds-item.C.top{border-color:var(--c);background:#f0f7fd;}
+#disc-summary{display:none;}
+.ds-item .ds-name{display:none;}
+.disc-foot{display:none;}
+
+/* MOTIVATION */
+.motiv-item{display:grid;grid-template-columns:28px 1fr 130px;align-items:center;gap:12px;padding:10px 14px;border-radius:8px;background:var(--surface2);margin-bottom:6px;border:1px solid transparent;transition:background .15s;}
+.motiv-item:hover{background:#e8ecf8;border-color:var(--border2);}
+.motiv-item.ranked{background:#eef2ff;border-color:#c5cff8;}
+.motiv-no{font-size:12px;color:var(--text-muted);text-align:center;font-weight:600;}
+.motiv-text{font-size:13.5px;color:var(--text);}
+.motiv-sel{background:#fff;border:1.5px solid var(--border2);color:var(--text);border-radius:7px;padding:7px 8px;font-size:13px;cursor:pointer;font-family:'Noto Sans KR',sans-serif;width:100%;transition:border-color .2s;}
+.motiv-sel:focus{outline:none;border-color:var(--accent);}
+.motiv-sel.rank1{border-color:#d4820a;background:#fffbf0;font-weight:700;color:#a05c00;}
+.motiv-sel.rank2{border-color:#6366f1;background:#f5f3ff;font-weight:700;color:#4338ca;}
+.motiv-sel.rank3{border-color:#64748b;background:#f8fafc;}
+.motiv-custom{background:#fff;border:1.5px solid var(--border2);color:var(--text);border-radius:6px;padding:5px 8px;font-size:13px;width:100%;font-family:'Noto Sans KR',sans-serif;}
+.motiv-custom:focus{outline:none;border-color:var(--accent);}
+.motiv-progress{display:flex;align-items:center;gap:8px;padding:10px 14px;margin-bottom:12px;background:#eef2ff;border:1px solid #c5cff8;border-radius:8px;font-size:13px;color:#3b4a8a;}
+.motiv-progress b{color:var(--accent3);font-size:15px;}
+
+/* RESULT CARD */
+.result-card{background:var(--surface);border:2px solid var(--accent);border-radius:14px;padding:24px;margin-bottom:24px;display:none;box-shadow:0 4px 20px rgba(59,91,219,.12);}
+.result-card-title{font-size:17px;font-weight:800;margin-bottom:16px;color:var(--accent);}
+.result-rows{display:flex;flex-direction:column;}
+.result-row{display:flex;justify-content:space-between;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--border);font-size:14px;gap:16px;}
+.result-row:last-child{border-bottom:none;}
+.rk{color:var(--text-muted);white-space:nowrap;flex-shrink:0;font-weight:600;}
+.rv{font-weight:700;text-align:left;color:var(--text);}
+.rv.D{color:var(--d)}.rv.I{color:var(--i)}.rv.S{color:var(--s)}.rv.C{color:var(--c)}
+.motiv-result-list{display:flex;flex-direction:column;gap:4px;}
+.motiv-result-item{display:flex;align-items:center;gap:8px;font-size:13.5px;}
+.motiv-rank-badge{min-width:48px;height:22px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;padding:0 6px;}
+.mrb1{background:#d4820a;color:#fff;}
+.mrb2{background:var(--accent);color:#fff;}
+.mrb3{background:var(--surface2);color:var(--text-muted);border:1px solid var(--border2);}
+.mrb-n{background:var(--surface2);color:var(--text-muted);border:1px solid var(--border2);font-size:10px;}
+
+/* BUTTONS */
+.action-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:8px;}
+.btn-pdf{background:linear-gradient(135deg,#e03c6e,#f07b30);border:none;color:white;padding:15px 40px;border-radius:12px;font-size:16px;font-weight:800;cursor:pointer;font-family:'Noto Sans KR',sans-serif;transition:all .2s;box-shadow:0 4px 14px rgba(224,60,110,.3);}
+.btn-pdf:hover{opacity:.9;transform:translateY(-1px);}
+.tbtn-pdf.disabled,.btn-pdf.disabled{background:#c4cad8!important;color:#fff!important;cursor:not-allowed!important;box-shadow:none!important;transform:none!important;}
+
+/* VALIDATION */
+.card.has-error{border-color:#e03535!important;}
+.card.has-error .card-header{background:#fff8f8!important;}
+.card.has-error .card-num{background:#e03535!important;}
+.missing-badge{margin-left:auto;display:none;background:#e03535;color:#fff;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;white-space:nowrap;}
+.missing-badge.show{display:inline-flex;align-items:center;gap:4px;}
+.card.is-done .card-num::after{content:'✓';position:absolute;width:16px;height:16px;border-radius:50%;background:#0ca678;color:#fff;font-size:10px;font-weight:900;display:flex;align-items:center;justify-content:center;top:-5px;right:-5px;}
+.validation-summary{background:#fff5f5;border:2px solid #e03535;border-radius:12px;padding:16px 20px;margin-bottom:20px;display:none;}
+.validation-summary.show{display:block;}
+.validation-summary-title{font-size:14px;font-weight:800;color:#e03535;margin-bottom:10px;}
+.validation-summary ul{list-style:none;display:flex;flex-direction:column;gap:6px;}
+.validation-summary ul li{font-size:13px;color:#333;display:flex;align-items:center;gap:8px;cursor:pointer;padding:4px 6px;border-radius:6px;transition:background .15s;}
+.validation-summary ul li:hover{background:#ffe8e8;}
+.validation-summary ul li::before{content:'→';color:#e03535;font-weight:700;}
+.missing-links{display:flex;flex-direction:column;gap:4px;margin-top:6px;padding-left:12px;}
+.missing-link{font-size:12px;color:#3b5bdb;cursor:pointer;text-decoration:underline;padding:2px 0;}
+.missing-link:hover{color:#e03535;}
+
+@media print {
+  @page{size:A4;margin:15mm 14mm;}
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}
+  body{background:#fff!important;font-size:11pt;}
+  #top-bar,.action-row,.hint,.tbtn,.no-print,.motiv-progress,.section-lock::after,.validation-summary{display:none!important;}
+  main{max-width:100%;padding:0!important;}
+  .card{background:#fff!important;border:1px solid #ccc!important;border-radius:0!important;margin-bottom:8mm!important;box-shadow:none!important;page-break-inside:avoid;}
+  .card-header{background:#f0f2f6!important;padding:8pt 12pt!important;}
+  .card-body{padding:10pt 12pt!important;}
+  .card-title{color:#222!important;font-size:12pt;}
+  .card-num{background:#3b5bdb!important;color:#fff!important;}
+  .disc-item{background:#f9f9f9!important;border:1px solid #e5e5e5!important;margin-bottom:3pt;padding:5pt 8pt;}
+  .disc-q{color:#222!important;font-size:10pt;}
+  .disc-sel{background:#fff!important;color:#111!important;border:1px solid #ccc!important;}
+  #disc-summary{display:grid!important;}
+  .ds-item{background:#f5f5f5!important;border:1px solid #ccc!important;padding:8pt;}
+  .ds-item .ds-name{display:block!important;font-size:10pt!important;color:#444!important;margin-top:4pt!important;}
+  .disc-foot{display:flex!important;padding-top:8pt!important;border-top:1px solid #ddd!important;}
+  .disc-head{display:flex!important;}
+  .motiv-item{background:#f9f9f9!important;border:1px solid #e5e5e5!important;margin-bottom:3pt;padding:5pt 8pt;}
+  .motiv-item.ranked{background:#f0f4ff!important;border:1px solid #c5cff8!important;}
+  .motiv-text{color:#222!important;font-size:10pt;}
+  .motiv-sel{background:#fff!important;color:#111!important;border:1px solid #ccc!important;}
+  .info-wrap{border:1px solid #3b5bdb!important;background:#fff!important;padding:10pt 12pt!important;border-radius:0!important;}
+  .info-guide{background:#eef2ff!important;border:1px solid #c5cff8!important;}
+  .result-card{display:block!important;border:1px solid #3b5bdb!important;border-radius:0!important;background:#fff!important;margin-top:4mm!important;padding:12pt!important;}
+  .result-card-title{color:#3b5bdb!important;}
+  .result-row{border-bottom:1px solid #eee!important;}
+  .rk{color:#666!important;}.rv{color:#111!important;}
+  .motiv-result-list{text-align:left!important;}
+  .motiv-result-item{justify-content:flex-start!important;}
+  .mrb1{background:#d4820a!important;color:#fff!important;}
+  .mrb2{background:#3b5bdb!important;color:#fff!important;}
+}
+</style>
+</head>
+<body>
+
+<div id="top-bar">
+  <span class="bar-logo">📋 돌아보기용 검사</span>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <button class="tbtn tbtn-pdf no-print" onclick="printPDF()">✅ 검사 완료</button>
+  </div>
+</div>
+
+<main>
+
+  <!-- 입력 정보 -->
+  <div class="info-wrap">
+    <div class="info-guide">💡 사번은 <b>워크업 &gt; 인사/조직 &gt; 인사기본</b>에서 확인하실 수 있습니다.</div>
+    <div class="info-row">
+      <label>🔢 사번</label>
+      <input type="text" id="sabun-input" placeholder="사번을 입력하세요" autocomplete="off" />
+    </div>
+    <div class="info-row">
+      <label>🏢 부서</label>
+      <input type="text" id="dept-input" placeholder="부서명을 입력하세요" autocomplete="off" />
+    </div>
+    <div class="info-row">
+      <label>📋 성명</label>
+      <input type="text" id="name-input" placeholder="이름을 입력하세요" autocomplete="off" />
+    </div>
+  </div>
+
+  <!-- 결과 요약 (검사 완료 후 표시) -->
+  <div class="result-card" id="result-card">
+    <div class="result-card-title">📊 결과 요약</div>
+    <div class="result-rows">
+      <div class="result-row"><span class="rk">사번</span><div><span class="rv" id="rv-sabun">—</span></div></div>
+      <div class="result-row"><span class="rk">부서</span><div><span class="rv" id="rv-dept">—</span></div></div>
+      <div class="result-row"><span class="rk">성명</span><div><span class="rv" id="rv-name">—</span></div></div>
+      <div class="result-row"><span class="rk">DISC 유형</span><div><span class="rv" id="rv-disc-type">—</span></div></div>
+      <div class="result-row" style="align-items:flex-start;">
+        <span class="rk">DISC 점수</span>
+        <div style="text-align:right;">
+          <div class="rv" id="rv-disc-letters" style="font-size:18px;font-weight:900;letter-spacing:.5px;">—</div>
+          <div class="rv" id="rv-disc-score" style="font-size:11.5px;color:var(--text-muted);font-weight:600;margin-top:4px;">—</div>
+        </div>
+      </div>
+      <div class="result-row"><span class="rk">동기부여 순위</span><div id="rv-motiv"><span class="rv">—</span></div></div>
+    </div>
+  </div>
+
+  <!-- 1. DISC 행동 유형 검사 -->
+  <div class="card section-lock" id="lock-1">
+    <div class="card-header">
+      <div class="card-num">1</div>
+      <div>
+        <div class="card-title">DISC 행동 유형 검사</div>
+        <div class="card-sub">아래 제시되는 행동 유형들에서 가장 자신과 비슷하다고 생각되는 답변을 선택해 주세요.</div>
+      </div>
+      <span class="missing-badge" id="badge-1"></span>
+    </div>
+    <div class="card-body">
+      <div class="hint">
+        <b>완전 그렇다 8점</b> &nbsp;·&nbsp; <b>대부분 그렇다 6점</b> &nbsp;·&nbsp; <b>종종 그렇다 4점</b> &nbsp;·&nbsp; <b>가끔 그렇다 2점</b> &nbsp;·&nbsp; <b>절대 아니다 0점</b>
+      </div>
+      <div id="disc-body"></div>
+      <div class="disc-summary" id="disc-summary">
+        <div class="ds-item D"><div class="ds-letter">D</div><div class="ds-score" id="ds-D">0</div><div class="ds-name">주도형</div></div>
+        <div class="ds-item I"><div class="ds-letter">I</div><div class="ds-score" id="ds-I">0</div><div class="ds-name">사교형</div></div>
+        <div class="ds-item S"><div class="ds-letter">S</div><div class="ds-score" id="ds-S">0</div><div class="ds-name">안정형</div></div>
+        <div class="ds-item C"><div class="ds-letter">C</div><div class="ds-score" id="ds-C">0</div><div class="ds-name">신중형</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 동기부여 -->
+  <div class="card section-lock" id="lock-2">
+    <div class="card-header">
+      <div class="card-num">2</div>
+      <div>
+        <div class="card-title">나는 무엇에 동기부여가 되는가?</div>
+        <div class="card-sub">중요한 순서대로 순위를 입력하세요 (1 = 가장 중요)</div>
+      </div>
+      <span class="missing-badge" id="badge-2"></span>
+    </div>
+    <div class="card-body">
+      <div class="hint">각 항목 옆 드롭다운에서 순위를 선택하세요. <b>이미 선택된 순위는 다른 항목의 선택지에서 자동으로 사라집니다.</b></div>
+      <div class="motiv-progress">완료: <b id="motiv-done-count">0</b> / <span id="motiv-total-count">13</span></div>
+      <div id="motiv-body"></div>
+    </div>
+  </div>
+
+  <div class="validation-summary" id="validation-summary">
+    <div class="validation-summary-title">⚠️ 미완료 항목이 있습니다 — 클릭하면 해당 위치로 이동</div>
+    <ul id="validation-list"></ul>
+  </div>
+
+  <div class="action-row">
+    <button class="btn-pdf" onclick="printPDF()">✅ 검사 완료 · PDF 저장</button>
+  </div>
+
+</main>
+
+<script>
+/* ── 데이터 정의 ── */
+const DISC_QS={
+  D:['나는 큰 그림을 다른 사람보다 훨씬 더 빨리 보게 된다.','나는 일이 빨리 진행 되게 만들고 싶다.','나는 일을 할 때 세부적인 면까지도 생각하고 시작한다.','사람보다 일이 나에게 중요하다.','나는 결과가 빨리 나타나는 일을 좋아한다.','나는 종종 책임을 떠맡아서 일을 추진한다.','사람들이 말하길 나는 다른 사람들의 말을 들어주지 않는다고 한다.','나는 반복되는 일을 하게 될 때 지겨워지곤 한다.','나는 사람들이 나의 아이디어를 받아들이지 않을 때 화가 난다.','더 많은 좋은 변화를 위해서는 도전과 변화를 환영한다.'],
+  I:['나는 내 주변 사람들에게 열정을 불러일으킨다.','나는 즉흥적으로 일하기 좋아한다.','나는 조직이나 기계보다는 사람들과 관계하는 것을 좋아한다.','시간 관리는 나에겐 어려운 일이다.','사람들이 나와 함께 있는 것을 좋아한다.','사람들이 나에게 동의하지 않을 때 그것을 나와 관련된 문제로 받아들인다.','너무 세세한 일에는 흥미를 일어버린다.','나는 나의 감정을 쉽게 표현할 수 있다.','나는 충동적으로 일하곤 한다.','나는 함께 일하도록 사람들을 효율적으로 동기유발 할 수 있다.'],
+  S:['내가 인내하고 이해력 있다고 사람들이 말하곤 한다.','나는 의사 결정에 충분히 시간을 갖고 결정하곤 한다.','나는 사람들의 말을 잘 듣는다.','일만큼이나 사람들은 내게 중요하다.','사람들이 조화를 이루어 일하는 상황이 내가 일을 잘할 수 있는 상황이다.','내가 가장 효과적으로 일할 수 있는 상황은 안전하고 안정적인 상황이다.','사람들이 내게 감사를 표현할 때 나는 최선을 다하게 된다.','너무 많은 변화는 감당하기 너무 어렵다.','내 감정은 충성심일 것이다.','여러 사람을 만나는 것 보다는 개인적으로 따로 만나는 것을 더 좋아한다.'],
+  C:['내게 주어진 일을 온전히 수행하는 것이 나의 강점이다.','내 최대 장점은 세부적이고 구체적인 것에 강하다는 것이다.','일을 한다면 최선을 다해야 직성이 풀린다.','나는 내가 어떻게 일해야 하는지 정확히 알아야만 일할 수 있다.','나는 결정하기 전, 결정과 관련된 모든 정보를 알아야 결정을 내릴 수 있다.','나는 내 감정을 표현 하는 데에 어려움을 느낀다.','나는 위험을 감수하는 행동에 굉장히 조심스럽다.','나는 규칙을 잘 알아야 잘 일할 수 있다.','내 기준에 미치지 못할 때에 아주 힘들다.','사람들은 내가 무슨 생각을 하는지 전혀 알지 못하겠다고 한다.']
+};
+const DISC_NAMES={D:'주도형',I:'사교형',S:'안정형',C:'신중형'};
+const MOTIV_LIST=[
+  '나를 존중해주는 사람들과 일하기','흥미로운 업무','업무 성과에 대한 공로 인정',
+  '자기계발의 기회','업무 개선에 대한 아이디어를 낼 때 의견을 들어주는 상사',
+  '단순한 지시 수행이 아닌 스스로 생각할 수 있는 기회','내 업무의 결과물을 직접 보기',
+  '경영자의 리더십','도전적인 과제 달성','업무 흐름에 대한 명확한 공유와 이해',
+  '직업의 안정성','높은 급여','훌륭한 복지','기타 1','기타 2'
+];
+
+/* ── DISC ── */
+let discShuffledItems=[];
+function shuffleDiscItems(){
+  const items=[];
+  ['D','I','S','C'].forEach(t=>{DISC_QS[t].forEach((q,i)=>{items.push({type:t,q,origIdx:i});});});
+  for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]];}
+  discShuffledItems=items;
+}
+function buildDisc(){
+  shuffleDiscItems();
+  const body=document.getElementById('disc-body');
+  const grp=document.createElement('div');grp.className='disc-group';grp.dataset.type='ALL';
+  discShuffledItems.forEach((item,i)=>{
+    const row=document.createElement('div');row.className='disc-item';row.dataset.discType=item.type;
+    row.innerHTML=`<span class="disc-no">${i+1}</span><span class="disc-q">${item.q}</span><select class="disc-sel" data-disc-type="${item.type}" onchange="updateDiscAll();revalidate()"><option value="">선택</option><option value="8">완전 그렇다 (8)</option><option value="6">대부분 그렇다 (6)</option><option value="4">종종 그렇다 (4)</option><option value="2">가끔 그렇다 (2)</option><option value="0">절대 아니다 (0)</option></select>`;
+    grp.appendChild(row);
+  });
+  body.appendChild(grp);
+}
+function updateDiscAll(){
+  const scores={D:0,I:0,S:0,C:0};
+  document.querySelectorAll('#disc-body select.disc-sel').forEach(s=>{if(s.value)scores[s.dataset.discType]+=+s.value;});
+  ['D','I','S','C'].forEach(t=>{
+    const totEl=document.getElementById('tot-'+t);if(totEl)totEl.textContent=scores[t];
+    const dsEl=document.getElementById('ds-'+t);if(dsEl)dsEl.textContent=scores[t];
+  });
+  highlightTop();
+}
+function discScores(){return{D:+document.getElementById('ds-D').textContent,I:+document.getElementById('ds-I').textContent,S:+document.getElementById('ds-S').textContent,C:+document.getElementById('ds-C').textContent};}
+function highlightTop(){const sc=discScores(),mx=Math.max(...Object.values(sc));['D','I','S','C'].forEach(t=>{document.getElementById('disc-summary').querySelector('.'+t).classList.toggle('top',sc[t]===mx&&mx>0);});}
+
+/* ── MOTIVATION ── */
+let motivRanks=new Array(15).fill(null);
+function buildMotiv(){
+  const body=document.getElementById('motiv-body');body.innerHTML='';
+  MOTIV_LIST.forEach((item,i)=>{
+    const row=document.createElement('div');row.className='motiv-item';row.id='motiv-row-'+i;
+    if(i===14)row.style.display='none';
+    const isExtra=i>=13;
+    const labelHtml=isExtra
+      ?`<input type="text" class="motiv-custom" id="motiv-custom-${i}" placeholder="${i===13?'기타 1 — 직접 입력':'기타 2 — 직접 입력'}" oninput="onMotivCustomInput(${i},this.value)" lang="ko">`
+      :item;
+    row.innerHTML=`<span class="motiv-no">${i+1}</span><span class="motiv-text">${labelHtml}</span><select class="motiv-sel" id="motiv-sel-${i}" onchange="onMotivSelect(${i},this.value)" ${isExtra?'disabled':''}><option value="">순위 선택</option></select>`;
+    body.appendChild(row);
+  });
+  const notice=document.createElement('div');
+  notice.id='motiv-notice';
+  notice.style.cssText='margin-top:10px;padding:10px 14px;background:#f0f4ff;border:1px solid #c5cff8;border-radius:8px;font-size:12.5px;color:#3b4a8a;line-height:1.7;';
+  notice.innerHTML='💡 <b>기타 항목 안내</b> — 위 목록에 없는 동기부여 요소가 있다면 기타 1·2란에 직접 입력해 주세요.<br>예시: 원격근무 가능 여부, 팀 문화, 사회적 기여감 등 본인이 중요하게 생각하는 내용을 자유롭게 쓰셔도 됩니다.';
+  body.appendChild(notice);
+  refreshMotivSelects();
+}
+function onMotivCustomInput(idx,val){
+  if(idx===13){
+    const sel=document.getElementById('motiv-sel-13'),row14=document.getElementById('motiv-row-14');
+    if(val.trim()){sel.disabled=false;if(row14)row14.style.display='';}
+    else{sel.disabled=true;motivRanks[13]=null;motivRanks[14]=null;const s14=document.getElementById('motiv-sel-14');if(s14){s14.disabled=true;s14.value='';}const c14=document.getElementById('motiv-custom-14');if(c14)c14.value='';if(row14)row14.style.display='none';}
+  } else if(idx===14){
+    const sel=document.getElementById('motiv-sel-14');
+    if(val.trim())sel.disabled=false;else{sel.disabled=true;motivRanks[14]=null;}
+  }
+  refreshMotivSelects();
+}
+function onMotivSelect(idx,val){motivRanks[idx]=val===''?null:+val;refreshMotivSelects();revalidate();}
+function refreshMotivSelects(){
+  const used=new Set(motivRanks.filter(r=>r!==null));
+  let max=13;
+  if(document.getElementById('motiv-sel-13')&&!document.getElementById('motiv-sel-13').disabled)max=14;
+  if(document.getElementById('motiv-sel-14')&&!document.getElementById('motiv-sel-14').disabled)max=15;
+  document.getElementById('motiv-done-count').textContent=used.size;
+  document.getElementById('motiv-total-count').textContent=max;
+  MOTIV_LIST.forEach((_,i)=>{
+    const sel=document.getElementById('motiv-sel-'+i);if(!sel)return;
+    if(sel.disabled){sel.innerHTML='<option value="">순위 선택</option>';return;}
+    const cur=motivRanks[i],av=[];
+    for(let r=1;r<=max;r++){if(!used.has(r)||r===cur)av.push(r);}
+    sel.innerHTML='<option value="">순위 선택</option>';
+    av.forEach(r=>{const o=document.createElement('option');o.value=r;o.textContent=r+'순위';if(r===cur)o.selected=true;sel.appendChild(o);});
+    sel.className='motiv-sel';
+    if(cur===1)sel.classList.add('rank1');else if(cur===2)sel.classList.add('rank2');else if(cur===3)sel.classList.add('rank3');
+    sel.closest('.motiv-item').classList.toggle('ranked',cur!==null);
+  });
+}
+function getMotivSorted(){
+  return MOTIV_LIST.map((label,i)=>{
+    const row=document.getElementById('motiv-row-'+i),sel=document.getElementById('motiv-sel-'+i),cust=document.getElementById('motiv-custom-'+i);
+    if(row&&row.style.display==='none')return null;
+    if(sel&&sel.disabled)return null;
+    return{rank:motivRanks[i],label:cust&&cust.value.trim()?cust.value.trim():label};
+  }).filter(it=>it&&it.rank!==null).sort((a,b)=>a.rank-b.rank);
+}
+
+/* ── 잠금 해제 ── */
+function checkInfoAndUnlock(){
+  const sabun=document.getElementById('sabun-input').value.trim();
+  const dept=document.getElementById('dept-input').value.trim();
+  const name=document.getElementById('name-input').value.trim();
+  const allFilled=sabun.length>0&&dept.length>0&&name.length>0;
+  ['lock-1','lock-2'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el)el.classList.toggle('unlocked',allFilled);
+  });
+}
+
+/* ── VALIDATION ── */
+function validateAll(){
+  const errors=[];
+  const sabun=document.getElementById('sabun-input').value.trim();
+  const dept=document.getElementById('dept-input').value.trim();
+  const name=document.getElementById('name-input').value.trim();
+  if(!sabun)errors.push({section:'사번',detail:'사번을 입력해주세요',scrollId:'sabun-input'});
+  if(!dept)errors.push({section:'부서',detail:'부서명을 입력해주세요',scrollId:'dept-input'});
+  if(!name)errors.push({section:'성명',detail:'이름을 입력해주세요',scrollId:'name-input'});
+
+  const ds=document.querySelectorAll('.disc-sel'),dm=[...ds].filter(s=>s.value==='');
+  ds.forEach((s,i)=>{s.id='disc-sel-'+i;s.classList.toggle('missing',s.value==='');});
+  const c1=document.getElementById('lock-1');
+  if(dm.length>0){
+    const msg=dm.length+'개 문항 미선택';
+    errors.push({section:'1. DISC',detail:msg,scrollId:'lock-1',discMissing:dm});
+    setCardError(c1,'badge-1',msg);
+  }else clearCardError(c1,'badge-1');
+
+  const motivDone=motivRanks.slice(0,13).filter(r=>r!==null).length;
+  const c2=document.getElementById('lock-2');
+  if(motivDone===0){
+    const msg='순위를 1개 이상 선택해주세요';
+    errors.push({section:'2. 동기부여 순위',detail:msg,scrollId:'lock-2'});
+    setCardError(c2,'badge-2',msg);
+  }else clearCardError(c2,'badge-2');
+
+  const summary=document.getElementById('validation-summary'),list=document.getElementById('validation-list');
+  if(errors.length>0){
+    if(list)list.innerHTML=errors.map(e=>{
+      if(e.discMissing&&e.discMissing.length>0){
+        const links=e.discMissing.map(s=>{
+          const qText=s.closest('.disc-item')?.querySelector('.disc-q')?.textContent||'';
+          const no=s.closest('.disc-item')?.querySelector('.disc-no')?.textContent||'';
+          return `<span class="missing-link" onclick="scrollToEl('${s.id}')">${no}번${qText?(' — '+qText.slice(0,18)+'…'):''}</span>`;
+        }).join('');
+        return `<li><b>${e.section}</b> — ${e.detail}<div class="missing-links">${links}</div></li>`;
+      }
+      return `<li onclick="scrollToEl('${e.scrollId}')"><b>${e.section}</b> — ${e.detail}</li>`;
+    }).join('');
+    if(summary){summary.classList.add('show');setTimeout(()=>summary.scrollIntoView({behavior:'smooth',block:'center'}),100);}
+  }else{
+    if(summary)summary.classList.remove('show');
+    if(list)list.innerHTML='';
+  }
+  document.querySelectorAll('.tbtn-pdf,.btn-pdf').forEach(btn=>btn.classList.toggle('disabled',errors.length>0));
+  return errors.length===0;
+}
+function scrollToEl(id){
+  const el=document.getElementById(id);
+  if(!el)return;
+  el.scrollIntoView({behavior:'smooth',block:'center'});
+  setTimeout(()=>el.focus(),400);
+}
+function revalidate(){
+  const sabun=document.getElementById('sabun-input').value.trim();
+  const dept=document.getElementById('dept-input').value.trim();
+  const name=document.getElementById('name-input').value.trim();
+  if(!sabun||!dept||!name)return;
+  const ds=document.querySelectorAll('.disc-sel');
+  const discOk=[...ds].every(s=>s.value!=='');
+  const motivOk=motivRanks.slice(0,13).filter(r=>r!==null).length>0;
+  const allOk=discOk&&motivOk;
+  document.querySelectorAll('.tbtn-pdf,.btn-pdf').forEach(btn=>btn.classList.toggle('disabled',!allOk));
+  ds.forEach(s=>s.classList.toggle('missing',s.value===''));
+}
+function setCardError(card,badgeId,msg){if(!card)return;card.classList.add('has-error');card.classList.remove('is-done');const b=document.getElementById(badgeId);if(b){b.textContent='⚠ '+msg;b.classList.add('show');}}
+function clearCardError(card,badgeId){if(!card)return;card.classList.remove('has-error');card.classList.add('is-done');const b=document.getElementById(badgeId);if(b){b.textContent='';b.classList.remove('show');}}
+
+/* ── 결과 요약 표시 ── */
+function showResult(){
+  const sabun=document.getElementById('sabun-input').value||'—';
+  const dept=document.getElementById('dept-input').value||'—';
+  const name=document.getElementById('name-input').value||'—';
+  const sc=discScores(),mx=Math.max(...Object.values(sc)),topType=['D','I','S','C'].find(t=>sc[t]===mx)||'?';
+  const motivSorted=getMotivSorted();
+  document.getElementById('rv-sabun').textContent=sabun;
+  document.getElementById('rv-dept').textContent=dept;
+  document.getElementById('rv-name').textContent=name;
+  const dte=document.getElementById('rv-disc-type');dte.textContent=topType+'형 ('+DISC_NAMES[topType]+')';dte.className='rv '+topType;
+  const typeColorsScreen={D:'#e03535',I:'#d4820a',S:'#0a9960',C:'#0876c8'};
+  const discRankScreen=['D','I','S','C'].slice().sort((a,b)=>sc[b]-sc[a]);
+  const discLettersHtml=discRankScreen.map((t,i)=>{
+    const seg='<span style="color:'+typeColorsScreen[t]+';">'+t+'</span>';
+    if(i===discRankScreen.length-1)return seg;
+    const nextT=discRankScreen[i+1];
+    const sign=sc[t]===sc[nextT]?' <span style="color:#999;">=</span> ':' <span style="color:#999;">&gt;</span> ';
+    return seg+sign;
+  }).join('');
+  document.getElementById('rv-disc-letters').innerHTML=discLettersHtml;
+  document.getElementById('rv-disc-score').textContent='D(주도형):'+sc.D+' / I(사교형):'+sc.I+' / S(안정형):'+sc.S+' / C(신중형):'+sc.C;
+  const motivEl=document.getElementById('rv-motiv');
+  if(motivSorted.length){
+    motivEl.innerHTML='<div class="motiv-result-list">'+motivSorted.map((it,i)=>{
+      const bc=i===0?'mrb1':i===1?'mrb2':i===2?'mrb3':'mrb-n';
+      return '<div class="motiv-result-item"><span class="motiv-rank-badge '+bc+'">'+it.rank+'순위</span><span>'+it.label+'</span></div>';
+    }).join('')+'</div>';
+  }else motivEl.innerHTML='<span class="rv">—</span>';
+  document.getElementById('result-card').style.display='block';
+  rebuildDiscForPrint();
+}
+
+/* ── DISC 인쇄용 재구성 ── */
+function rebuildDiscForPrint(){
+  const vals={};
+  document.querySelectorAll('#disc-body select.disc-sel').forEach((s,i)=>{
+    const item=discShuffledItems[i];if(item)vals[item.type+'_'+item.origIdx]=s.value;
+  });
+  const body=document.getElementById('disc-body');body.innerHTML='';
+  ['D','I','S','C'].forEach(t=>{
+    const grp=document.createElement('div');grp.className='disc-group print-group';grp.dataset.type=t;
+    grp.innerHTML=`<div class="disc-head"><div class="disc-badge ${t}-badge">${t}</div><b style="font-size:13px;">${DISC_NAMES[t]}</b></div>`;
+    DISC_QS[t].forEach((q,i)=>{
+      const row=document.createElement('div');row.className='disc-item';
+      const savedVal=vals[t+'_'+i]||'';
+      const selOpts=['','8','6','4','2','0'];
+      const labels={'':'선택','8':'완전 그렇다 (8)','6':'대부분 그렇다 (6)','4':'종종 그렇다 (4)','2':'가끔 그렇다 (2)','0':'절대 아니다 (0)'};
+      const opts=selOpts.map(v=>`<option value="${v}"${v===savedVal?' selected':''}>${labels[v]}</option>`).join('');
+      row.innerHTML=`<span class="disc-no">${i+1}</span><span class="disc-q">${q}</span><select class="disc-sel" data-disc-type="${t}">${opts}</select>`;
+      grp.appendChild(row);
+    });
+    const sc=discScores();
+    const foot=document.createElement('div');foot.className='disc-foot';
+    foot.innerHTML=`<span>${t} 합계</span><strong id="tot-${t}" style="color:var(--${t.toLowerCase()})">${sc[t]}</strong>`;
+    grp.appendChild(foot);body.appendChild(grp);
+  });
+}
+
+/* ── PDF HTML 생성 ── */
+function buildPdfHtml(){
+  const sabun=document.getElementById('sabun-input').value.trim()||'—';
+  const dept=document.getElementById('dept-input').value.trim()||'—';
+  const name=document.getElementById('name-input').value.trim()||'—';
+  const sc=discScores();
+  const mx=Math.max(...Object.values(sc));
+  const topType=['D','I','S','C'].find(t=>sc[t]===mx)||'?';
+  const motivSorted=getMotivSorted();
+  const typeColors={D:'#e03535',I:'#d4820a',S:'#0a9960',C:'#0876c8'};
+
+  // 동기부여 순위 — "2. 동기부여" 섹션 카드용 (기존 단순 리스트)
+  const motivHtml=motivSorted.length
+    ?motivSorted.map(it=>`<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;font-size:12px;"><span style="min-width:42px;background:${it.rank===1?'#d4820a':it.rank===2?'#3b5bdb':'#aaa'};color:#fff;border-radius:10px;padding:2px 7px;font-size:11px;font-weight:800;text-align:center;">${it.rank}순위</span><span>${it.label}</span></div>`).join('')
+    :'—';
+
+  // DISC 질문 값 수집 (섞인 DOM 기준)
+  const vals={};
+  document.querySelectorAll('#disc-body select.disc-sel').forEach((s,i)=>{
+    const item=discShuffledItems[i];if(item)vals[item.type+'_'+item.origIdx]=s.value;
+  });
+  const ansLabels={'8':'완전 그렇다(8)','6':'대부분 그렇다(6)','4':'종종 그렇다(4)','2':'가끔 그렇다(2)','0':'절대 아니다(0)','':'미선택'};
+
+  const discHtml=['D','I','S','C'].map(t=>{
+    const qs=DISC_QS[t].map((q,i)=>{
+      const v=vals[t+'_'+i]||'';
+      return `<div style="display:grid;grid-template-columns:22px 1fr 140px;gap:8px;align-items:center;padding:6px 10px;background:#f9f9f9;border:1px solid #eee;border-radius:6px;margin-bottom:4px;">
+        <span style="font-size:11px;color:#999;text-align:center;">${i+1}</span>
+        <span style="font-size:12px;">${q}</span>
+        <span style="font-size:11px;color:${v?'#333':'#bbb'};text-align:right;">${ansLabels[v]}</span>
+      </div>`;
+    }).join('');
+    return `<div style="margin-bottom:20px;page-break-inside:avoid;padding-top:4px;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;padding-top:4px;">
+        <div style="width:26px;height:26px;border-radius:6px;background:${typeColors[t]}22;border:2px solid ${typeColors[t]};display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;color:${typeColors[t]};">${t}</div>
+        <b style="font-size:13px;color:#333;">${DISC_NAMES[t]}</b>
+      </div>
+      ${qs}
+      <div style="display:flex;justify-content:flex-end;align-items:center;gap:8px;padding-top:8px;border-top:1.5px solid #eee;margin-top:4px;">
+        <span style="font-size:12px;color:#666;">${t} 합계</span>
+        <strong style="font-size:20px;color:${typeColors[t]};">${sc[t]}</strong>
+      </div>
+    </div>`;
+  }).join('');
+
+  const discSummary=['D','I','S','C'].map(t=>`
+    <div style="text-align:center;padding:12px 8px;background:#f9f9f9;border:2px solid ${sc[t]===mx&&mx>0?typeColors[t]:'#ddd'};border-radius:10px;${sc[t]===mx&&mx>0?'background:'+typeColors[t]+'11;':''}">
+      <div style="font-size:26px;font-weight:900;color:${typeColors[t]};">${t}</div>
+      <div style="font-size:20px;font-weight:800;">${sc[t]}</div>
+      <div style="font-size:11px;color:#666;margin-top:2px;">${DISC_NAMES[t]}</div>
+    </div>`).join('');
+
+  // [결과요약 전용] DISC 점수 — 점수 큰 순서대로 정렬 + 부등호(>, =) 표기 (상세: 이름+점수 포함)
+  const discRankOrder=['D','I','S','C'].slice().sort((a,b)=>sc[b]-sc[a]);
+  const discScoreOrderedStr=discRankOrder.map((t,i)=>{
+    const seg=`<span style="color:${typeColors[t]};font-weight:800;">${t}(${DISC_NAMES[t]}):${sc[t]}</span>`;
+    if(i===discRankOrder.length-1)return seg;
+    const nextT=discRankOrder[i+1];
+    const sign=sc[t]===sc[nextT]?' <span style="color:#888;font-weight:800;">=</span> ':' <span style="color:#888;font-weight:800;">&gt;</span> ';
+    return seg+sign;
+  }).join('');
+  // [결과요약 전용] DISC 점수 — 알파벳과 부등호로만 구성된 간단 표기 (예: I > S > D > C)
+  const discLetterOrderStr=discRankOrder.map((t,i)=>{
+    const seg=`<span style="color:${typeColors[t]};font-weight:900;">${t}</span>`;
+    if(i===discRankOrder.length-1)return seg;
+    const nextT=discRankOrder[i+1];
+    const sign=sc[t]===sc[nextT]?' <span style="color:#888;font-weight:800;">=</span> ':' <span style="color:#888;font-weight:800;">&gt;</span> ';
+    return seg+sign;
+  }).join('');
+
+  // [결과요약 전용] 동기부여 순위 — 상위 3개(좌측 표) · 하위 3개(우측 표) · 나머지는 하단에 기존 방식으로 나열
+  let motivSummaryHtml='—';
+  if(motivSorted.length){
+    const motivN=motivSorted.length;
+    const top3=motivSorted.filter(it=>it.rank<=3);
+    const bottomStart=Math.max(4,motivN-2);
+    const bottom3=motivSorted.filter(it=>it.rank>=bottomStart);
+    const usedRanks=new Set([...top3,...bottom3].map(it=>it.rank));
+    const middle=motivSorted.filter(it=>!usedRanks.has(it.rank));
+    const sideRow=(it,badgeColor)=>`<tr><td style="padding:6px 8px;border:1px solid #e5e5e5;text-align:center;width:50px;"><span style="display:inline-block;background:${badgeColor};color:#fff;border-radius:10px;padding:3px 9px;font-weight:800;font-size:11px;">${it.rank}순위</span></td><td style="padding:6px 8px;border:1px solid #e5e5e5;"><span style="color:#1a1d2e;font-weight:800;font-size:12px;">${it.label}</span></td></tr>`;
+    const top3Html=top3.map(it=>sideRow(it,'#3b5bdb')).join('')||`<tr><td colspan="2" style="padding:6px 8px;border:1px solid #e5e5e5;text-align:center;color:#bbb;font-size:11px;">—</td></tr>`;
+    const bottom3Html=bottom3.map(it=>sideRow(it,'#e03535')).join('')||`<tr><td colspan="2" style="padding:6px 8px;border:1px solid #e5e5e5;text-align:center;color:#bbb;font-size:11px;">—</td></tr>`;
+    const middleHtml=middle.map(it=>`<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;font-size:12px;"><span style="min-width:42px;background:#aaa;color:#fff;border-radius:10px;padding:2px 7px;font-size:11px;font-weight:800;text-align:center;">${it.rank}순위</span><span>${it.label}</span></div>`).join('');
+    motivSummaryHtml=`
+      <div style="display:flex;gap:10px;${middleHtml?'margin-bottom:10px;':''}">
+        <table style="flex:1;border-collapse:collapse;table-layout:fixed;">
+          <thead><tr><th colspan="2" style="padding:5px 8px;background:#eef2ff;border:1px solid #c5cff8;color:#3b5bdb;font-size:11px;font-weight:800;">상위 순위 TOP 3</th></tr></thead>
+          <tbody>${top3Html}</tbody>
+        </table>
+        <table style="flex:1;border-collapse:collapse;table-layout:fixed;">
+          <thead><tr><th colspan="2" style="padding:5px 8px;background:#fff0f0;border:1px solid #f5c2c2;color:#e03535;font-size:11px;font-weight:800;">하위 순위 BOTTOM 3</th></tr></thead>
+          <tbody>${bottom3Html}</tbody>
+        </table>
+      </div>
+      ${middleHtml}`;
+  }
+
+  return `
+  <div class="pdf-inner" style="font-family:'Noto Sans KR',sans-serif;color:#1a1d2e;font-size:13px;line-height:1.6;background:#fff;box-sizing:border-box;">
+
+    <!-- 결과 요약 -->
+    <div style="border:2px solid #3b5bdb;border-radius:12px;padding:20px 24px;margin-bottom:24px;page-break-inside:avoid;box-sizing:border-box;">
+      <div style="font-size:16px;font-weight:800;color:#3b5bdb;margin-bottom:14px;">📊 결과 요약</div>
+      ${[
+        ['사번', sabun],
+        ['부서', dept],
+        ['성명', name],
+        ['DISC 유형', `<span style="font-weight:800;color:${typeColors[topType]||'#333'};">${topType}형 (${DISC_NAMES[topType]||''})</span>`],
+      ].map(([k,v])=>`<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #eee;gap:16px;box-sizing:border-box;"><span style="color:#666;font-weight:600;white-space:nowrap;flex-shrink:0;">${k}</span><span style="font-weight:700;text-align:right;">${v}</span></div>`).join('')}
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;padding:9px 0;border-bottom:1px solid #eee;gap:16px;box-sizing:border-box;">
+        <span style="color:#666;font-weight:600;white-space:nowrap;flex-shrink:0;">DISC 점수</span>
+        <div style="text-align:right;">
+          <div style="font-size:18px;font-weight:900;letter-spacing:.5px;">${discLetterOrderStr}</div>
+          <div style="font-size:11px;color:#888;font-weight:600;margin-top:4px;">${discScoreOrderedStr}</div>
+        </div>
+      </div>
+      <div style="padding:9px 0;">
+        <span style="color:#666;font-weight:600;display:block;margin-bottom:8px;">동기부여 순위</span>
+        <div>${motivSummaryHtml}</div>
+      </div>
+    </div>
+
+    <!-- 1. DISC (결과 요약 다음 페이지부터 시작) -->
+    <div style="border:1px solid #d8dde8;border-radius:12px;margin-bottom:24px;page-break-before:always;page-break-inside:avoid;box-sizing:border-box;">
+      <div style="background:#f0f2f6;padding:14px 20px;border-bottom:1px solid #d8dde8;display:flex;align-items:center;gap:10px;">
+        <div style="width:28px;height:28px;border-radius:7px;background:#3b5bdb;color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">1</div>
+        <div><div style="font-weight:700;font-size:14px;">DISC 행동 유형 검사</div></div>
+      </div>
+      <div style="padding:16px 20px;box-sizing:border-box;">
+        ${discHtml}
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px;">${discSummary}</div>
+      </div>
+    </div>
+
+    <!-- 2. 동기부여 -->
+    <div style="border:1px solid #d8dde8;border-radius:12px;margin-bottom:24px;overflow:hidden;page-break-inside:avoid;box-sizing:border-box;">
+      <div style="background:#f0f2f6;padding:14px 20px;border-bottom:1px solid #d8dde8;display:flex;align-items:center;gap:10px;">
+        <div style="width:28px;height:28px;border-radius:7px;background:#3b5bdb;color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">2</div>
+        <div style="font-weight:700;font-size:14px;">나는 무엇에 동기부여가 되는가?</div>
+      </div>
+      <div style="padding:16px 20px;">${motivHtml}</div>
+    </div>
+
+  </div>`;
+}
+
+/* ── PDF 출력 ── */
+function printPDF(){
+  const ok=validateAll();
+  if(!ok)return;
+
+  // PDF HTML 먼저 생성 (shuffled DOM 기준으로 값 수집)
+  const bodyHtml=buildPdfHtml();
+
+  // 화면 결과 표시 (rebuildDiscForPrint 포함)
+  showResult();
+
+  // 파일명: 사번_성명_부서_검사일자(YYMMDD)
+  const sabun=document.getElementById('sabun-input').value.trim()||'사번없음';
+  const name=document.getElementById('name-input').value.trim()||'이름없음';
+  const dept=document.getElementById('dept-input').value.trim()||'부서없음';
+  const now=new Date();
+  const ymd=String(now.getFullYear()).slice(2)+(String(now.getMonth()+1).padStart(2,'0'))+(String(now.getDate()).padStart(2,'0'));
+  const filename=sabun+'_'+name+'_'+dept+'_'+ymd+'.pdf';
+
+  const fullHtml=`<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>${filename}</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"><\/script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{background:#fff;margin:0;padding:0;width:794px;}
+body{font-family:'Noto Sans KR',sans-serif;}
+.pdf-inner{width:754px;margin:0 auto;padding:20px 0;}
+</style>
+</head>
+<body>
+${bodyHtml}
+<script>
+window.onload=function(){
+  var opt={
+    margin:0,
+    filename:'${filename}',
+    image:{type:'jpeg',quality:0.98},
+    html2canvas:{scale:2,useCORS:true,logging:false,imageTimeout:0,windowWidth:794},
+    jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
+    pagebreak:{mode:['avoid-all','css','legacy']}
+  };
+  html2pdf().set(opt).from(document.body).save().then(function(){window.close();});
+};
+<\/script>
+</body>
+</html>`;
+
+  const popup=window.open('','_blank','width=794,height=700,scrollbars=yes');
+  if(!popup){
+    alert('팝업이 차단되었습니다.\n브라우저에서 팝업 허용 후 다시 시도해주세요.');
+    return;
+  }
+  popup.document.open();
+  popup.document.write(fullHtml);
+  popup.document.close();
+}
+
+/* ── INIT ── */
+buildDisc();
+buildMotiv();
+
+['sabun-input','dept-input','name-input'].forEach(id=>{
+  document.getElementById(id).addEventListener('input',checkInfoAndUnlock);
+});
+checkInfoAndUnlock();
+</script>
+</body>
+</html>
